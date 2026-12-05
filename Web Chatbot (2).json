@@ -1,0 +1,97 @@
+{
+  "name": "Fetch FAQ Data",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a6b7950c-570c-4da0-b0c4-24b653b7ccbf",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1Bh9gMUWgg3NoSKRjnXJL0kKTh5fdoUAl",
+          "mode": "list",
+          "cachedResultName": "FAQ.pdf",
+          "cachedResultUrl": "https://drive.google.com/file/d/1Bh9gMUWgg3NoSKRjnXJL0kKTh5fdoUAl/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "80fd9080-470b-48b2-b986-be9ea0d5e25c",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "esINY6mvtprpXN70",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "00b07f98-4f9a-4d40-b3a4-ad1dd1a2751c",
+      "name": "Extract from File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1db1ea03-0dca-415c-8367-8125c48b054e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "08f35c2a74fab41be3021cac9fcab8fd89d5baf653f4f13971aa81defb4d15e0"
+  },
+  "nodeGroups": [],
+  "id": "VyoyfjZGCCdYpF2K",
+  "tags": []
+}

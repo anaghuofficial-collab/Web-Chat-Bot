@@ -1,0 +1,270 @@
+{
+  "name": "web chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "5e02ed9f-bf7e-497a-b9d7-98793e9d3967/chat/completions",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -272,
+        -32
+      ],
+      "id": "66905f42-168c-4c9f-a158-a0ed88a79ad8",
+      "name": "Webhook",
+      "webhookId": "5e02ed9f-bf7e-497a-b9d7-98793e9d3967"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.toJsonString() }}",
+        "hasOutputParser": true,
+        "options": {
+          "enableStreaming": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        240,
+        -32
+      ],
+      "id": "a52e9e24-f44d-42ce-99f4-e658012a798a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "maxTokensToSample": 1000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        192,
+        208
+      ],
+      "id": "83496508-eaca-4c19-a2da-c57e0cfdd019",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "qGz6IuH4L2DVmF7C",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"id\": \"chatcmpl-{{ $now.toMillis() }}\",\n  \"object\": \"chat.completion\",\n  \"created\": \"{{ $now.toUnix() }}\",\n  \"model\": \"llama3.2:latest\",\n  \"choices\": [\n    {\n      \"index\": 0,\n      \"message\": {\n        \"role\": \"assistant\",\n        \"content\": \"{{ $json.output }}\"\n      },\n      \"finish_reason\": \"stop\"\n    }\n  ],\n  \"usage\": {\n    \"prompt_tokens\": 0,\n    \"completion_tokens\": 0,\n    \"total_tokens\": 0\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        208
+      ],
+      "id": "9133630b-8fe5-4a59-8393-19a20aeaa85a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ { \"choices\": $json.choices, \"model\": $json.model } }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        864,
+        -32
+      ],
+      "id": "15a32be8-cdab-4c63-b0b2-fc9b08cf36a1",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "81407f3c-2cf7-4122-a9ff-6ec166380291",
+              "name": "choices",
+              "value": "={{ [ $json.output.choices.at(-1) ] }}",
+              "type": "array"
+            },
+            {
+              "id": "386b1810-1bc7-40a3-ae7e-5468bbbe6a70",
+              "name": "model",
+              "value": "llama3.2:latest",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        640,
+        -32
+      ],
+      "id": "838891e8-a9d6-4792-ad8b-49c202c89e88",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8999707d-59dc-4760-982d-23d60f4021fc",
+              "name": "body.messages",
+              "value": "={{ $json.body.messages }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -48,
+        -32
+      ],
+      "id": "451cf9e0-4003-4d76-bb73-46a87ff07509",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "fWHq7emXMUuxyVtc",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/fWHq7emXMUuxyVtc",
+          "cachedResultName": "Fetch FAQ Data"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        208
+      ],
+      "id": "33f1c650-1aac-4183-82d5-273d5c9ea155",
+      "name": "Call 'Fetch FAQ Data'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Fetch FAQ Data'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1a016f9e-9c9f-4bd6-8b92-f3dd7e9266ef",
+  "meta": {
+    "instanceId": "08f35c2a74fab41be3021cac9fcab8fd89d5baf653f4f13971aa81defb4d15e0"
+  },
+  "nodeGroups": [],
+  "id": "qNbPwfwcMpfTJvOY",
+  "tags": []
+}
